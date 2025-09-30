@@ -1,0 +1,98 @@
+<html>
+<head>
+<title>Game.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #2aacb8;}
+.s4 { color: #7a7e85;}
+.s5 { color: #6aab73;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+Game.java</font>
+</center></td></tr></table>
+<pre><span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">io</span><span class="s2">.*;</span>
+
+<span class="s0">public class </span><span class="s1">Game </span><span class="s2">{</span>
+    <span class="s0">private </span><span class="s1">Grid grid</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">Player player</span><span class="s2">;</span>
+    <span class="s0">private int </span><span class="s1">startRow </span><span class="s2">= </span><span class="s3">6</span><span class="s2">;</span>
+    <span class="s0">private int </span><span class="s1">startCol </span><span class="s2">= </span><span class="s3">0</span><span class="s2">;</span>
+    <span class="s0">private int </span><span class="s1">endCol </span><span class="s2">= </span><span class="s3">15</span><span class="s2">;</span>
+    <span class="s0">private int </span><span class="s1">highScore </span><span class="s2">= </span><span class="s3">1000000</span><span class="s2">;</span>
+
+    <span class="s0">public </span><span class="s1">Game</span><span class="s2">(){</span>
+        <span class="s4">//Creating the grid</span>
+        <span class="s1">createGame</span><span class="s2">();</span>
+        <span class="s1">loadHighScore</span><span class="s2">();</span>
+    <span class="s2">}</span>
+    <span class="s4">//Creates/initializes the game</span>
+    <span class="s0">public void </span><span class="s1">createGame</span><span class="s2">(){</span>
+        <span class="s1">grid </span><span class="s2">= </span><span class="s0">new </span><span class="s1">Grid</span><span class="s2">(</span><span class="s3">13</span><span class="s2">,</span><span class="s3">16</span><span class="s2">);</span>
+        <span class="s1">player </span><span class="s2">= </span><span class="s0">new </span><span class="s1">Player</span><span class="s2">(</span><span class="s1">startRow</span><span class="s2">, </span><span class="s1">startCol</span><span class="s2">);</span>
+        <span class="s1">grid</span><span class="s2">.</span><span class="s1">generateMines</span><span class="s2">(</span><span class="s1">startRow</span><span class="s2">, </span><span class="s1">startCol</span><span class="s2">, </span><span class="s1">endCol</span><span class="s2">);</span>
+        <span class="s1">grid</span><span class="s2">.</span><span class="s1">calculateAllAdjacentMines</span><span class="s2">();</span>
+        <span class="s1">grid</span><span class="s2">.</span><span class="s1">gridToString</span><span class="s2">();</span>
+    <span class="s2">}</span>
+
+    <span class="s4">//Highscore logic with file i/o</span>
+    <span class="s0">public void </span><span class="s1">loadHighScore</span><span class="s2">() {</span>
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">File file </span><span class="s2">= </span><span class="s0">new </span><span class="s1">File</span><span class="s2">(</span><span class="s5">&quot;highscore.txt&quot;</span><span class="s2">);</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">file</span><span class="s2">.</span><span class="s1">exists</span><span class="s2">()) {</span>
+                <span class="s1">BufferedReader br </span><span class="s2">= </span><span class="s0">new </span><span class="s1">BufferedReader</span><span class="s2">(</span><span class="s0">new </span><span class="s1">FileReader</span><span class="s2">(</span><span class="s1">file</span><span class="s2">));</span>
+                <span class="s1">String line </span><span class="s2">= </span><span class="s1">br</span><span class="s2">.</span><span class="s1">readLine</span><span class="s2">();</span>
+                <span class="s1">highScore </span><span class="s2">= </span><span class="s1">Integer</span><span class="s2">.</span><span class="s1">parseInt</span><span class="s2">(</span><span class="s1">line</span><span class="s2">);</span>
+                <span class="s1">br</span><span class="s2">.</span><span class="s1">close</span><span class="s2">();</span>
+            <span class="s2">}</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">IOException </span><span class="s2">| </span><span class="s1">NumberFormatException e</span><span class="s2">) {</span>
+            <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s5">&quot;Error loading high score.&quot;</span><span class="s2">);</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s4">//When the time is shorter than previous highscore, calls this method</span>
+    <span class="s0">public void </span><span class="s1">setHighscore</span><span class="s2">(</span><span class="s0">int </span><span class="s1">newTime</span><span class="s2">) {</span>
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">PrintWriter pw </span><span class="s2">= </span><span class="s0">new </span><span class="s1">PrintWriter</span><span class="s2">(</span><span class="s0">new </span><span class="s1">FileWriter</span><span class="s2">(</span><span class="s5">&quot;highscore.txt&quot;</span><span class="s2">));</span>
+            <span class="s1">pw</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s1">newTime</span><span class="s2">);</span>
+            <span class="s1">pw</span><span class="s2">.</span><span class="s1">close</span><span class="s2">();</span>
+            <span class="s1">highScore </span><span class="s2">= </span><span class="s1">newTime</span><span class="s2">;</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">IOException e</span><span class="s2">) {</span>
+            <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s5">&quot;Error saving high score&quot;</span><span class="s2">);</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s4">//Getter methods</span>
+    <span class="s0">public </span><span class="s1">Grid getGrid</span><span class="s2">(){</span>
+        <span class="s0">return </span><span class="s1">grid</span><span class="s2">;</span>
+    <span class="s2">}</span>
+    <span class="s0">public </span><span class="s1">Player getPlayer</span><span class="s2">(){</span>
+        <span class="s0">return </span><span class="s1">player</span><span class="s2">;</span>
+    <span class="s2">}</span>
+
+    <span class="s0">public int </span><span class="s1">getStartRow</span><span class="s2">(){</span>
+        <span class="s0">return </span><span class="s1">startRow</span><span class="s2">;</span>
+    <span class="s2">}</span>
+    <span class="s0">public int </span><span class="s1">getStartCol</span><span class="s2">(){</span>
+        <span class="s0">return </span><span class="s1">startCol</span><span class="s2">;</span>
+    <span class="s2">}</span>
+    <span class="s0">public int </span><span class="s1">getEndCol</span><span class="s2">(){</span>
+        <span class="s0">return </span><span class="s1">endCol</span><span class="s2">;</span>
+    <span class="s2">}</span>
+    <span class="s0">public int </span><span class="s1">getHighScore</span><span class="s2">(){ </span><span class="s0">return </span><span class="s1">highScore</span><span class="s2">; }</span>
+
+
+
+
+
+
+<span class="s2">}</span>
+</pre>
+</body>
+</html>

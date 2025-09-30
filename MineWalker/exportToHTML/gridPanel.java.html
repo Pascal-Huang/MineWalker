@@ -1,0 +1,256 @@
+<html>
+<head>
+<title>gridPanel.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #7a7e85;}
+.s4 { color: #2aacb8;}
+.s5 { color: #6aab73;}
+</style>
+</head>
+<body bgcolor="#1e1f22">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+gridPanel.java</font>
+</center></td></tr></table>
+<pre><span class="s0">import </span><span class="s1">javax</span><span class="s2">.</span><span class="s1">swing</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">awt</span><span class="s2">.*;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">awt</span><span class="s2">.</span><span class="s1">event</span><span class="s2">.</span><span class="s1">KeyEvent</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">awt</span><span class="s2">.</span><span class="s1">event</span><span class="s2">.</span><span class="s1">KeyListener</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">awt</span><span class="s2">.</span><span class="s1">event</span><span class="s2">.</span><span class="s1">MouseAdapter</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">awt</span><span class="s2">.</span><span class="s1">event</span><span class="s2">.</span><span class="s1">MouseEvent</span><span class="s2">;</span>
+
+<span class="s0">public class </span><span class="s1">gridPanel </span><span class="s0">extends </span><span class="s1">JPanel </span><span class="s0">implements </span><span class="s1">KeyListener </span><span class="s2">{</span>
+    <span class="s3">//Instance variables</span>
+    <span class="s0">private </span><span class="s1">Game game</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">gameGUI gameGui</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">Grid grid</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">Player player</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">Cell target</span><span class="s2">;</span>
+    <span class="s0">private </span><span class="s1">Image flagImage</span><span class="s2">, </span><span class="s1">playerImage</span><span class="s2">, </span><span class="s1">portalImage</span><span class="s2">;</span>
+    <span class="s3">//Set tilesize for gui</span>
+    <span class="s0">private int </span><span class="s1">tileSize </span><span class="s2">= </span><span class="s4">37</span><span class="s2">;</span>
+
+    <span class="s3">//Trophy image</span>
+    <span class="s1">ImageIcon trophyImage </span><span class="s2">= </span><span class="s0">new </span><span class="s1">ImageIcon</span><span class="s2">(</span><span class="s1">getClass</span><span class="s2">().</span><span class="s1">getResource</span><span class="s2">(</span><span class="s5">&quot;/Pixel trophy.png&quot;</span><span class="s2">));</span>
+
+    <span class="s3">//Turns the 2D array of cells into a visual grid + player + flags + end portal</span>
+    <span class="s0">public </span><span class="s1">gridPanel</span><span class="s2">(</span><span class="s1">Game g</span><span class="s2">, </span><span class="s1">gameGUI gui</span><span class="s2">) {</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">game </span><span class="s2">= </span><span class="s1">g</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">gameGui </span><span class="s2">= </span><span class="s1">gui</span><span class="s2">;</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">grid </span><span class="s2">= </span><span class="s1">game</span><span class="s2">.</span><span class="s1">getGrid</span><span class="s2">();</span>
+        <span class="s0">this</span><span class="s2">.</span><span class="s1">player </span><span class="s2">= </span><span class="s1">game</span><span class="s2">.</span><span class="s1">getPlayer</span><span class="s2">();</span>
+
+        <span class="s1">setPreferredSize</span><span class="s2">(</span><span class="s0">new </span><span class="s1">Dimension</span><span class="s2">(</span><span class="s1">grid</span><span class="s2">.</span><span class="s1">getCols</span><span class="s2">() * </span><span class="s1">tileSize</span><span class="s2">, </span><span class="s1">grid</span><span class="s2">.</span><span class="s1">getRows</span><span class="s2">() * </span><span class="s1">tileSize</span><span class="s2">));</span>
+        <span class="s1">setFocusable</span><span class="s2">(</span><span class="s0">true</span><span class="s2">);</span>
+        <span class="s1">addKeyListener</span><span class="s2">(</span><span class="s0">this</span><span class="s2">);</span>
+        <span class="s1">requestFocusInWindow</span><span class="s2">();</span>
+
+        <span class="s1">flagImage </span><span class="s2">= </span><span class="s0">new </span><span class="s1">ImageIcon</span><span class="s2">(</span><span class="s1">getClass</span><span class="s2">().</span><span class="s1">getResource</span><span class="s2">(</span><span class="s5">&quot;/redFlag.png&quot;</span><span class="s2">)).</span><span class="s1">getImage</span><span class="s2">();</span>
+        <span class="s1">playerImage </span><span class="s2">= </span><span class="s0">new </span><span class="s1">ImageIcon</span><span class="s2">(</span><span class="s1">getClass</span><span class="s2">().</span><span class="s1">getResource</span><span class="s2">(</span><span class="s5">&quot;/knight.png&quot;</span><span class="s2">)).</span><span class="s1">getImage</span><span class="s2">();</span>
+        <span class="s1">portalImage </span><span class="s2">= </span><span class="s0">new </span><span class="s1">ImageIcon</span><span class="s2">(</span><span class="s1">getClass</span><span class="s2">().</span><span class="s1">getResource</span><span class="s2">(</span><span class="s5">&quot;/portal exit.png&quot;</span><span class="s2">)).</span><span class="s1">getImage</span><span class="s2">();</span>
+        <span class="s1">ImageIcon trophyImage </span><span class="s2">= </span><span class="s0">new </span><span class="s1">ImageIcon</span><span class="s2">(</span><span class="s1">getClass</span><span class="s2">().</span><span class="s1">getResource</span><span class="s2">(</span><span class="s5">&quot;/Pixel trophy.png&quot;</span><span class="s2">));</span>
+
+
+        <span class="s3">//Flag clicking logic</span>
+        <span class="s1">addMouseListener</span><span class="s2">(</span><span class="s0">new </span><span class="s1">MouseAdapter</span><span class="s2">() {</span>
+            <span class="s1">@Override</span>
+            <span class="s0">public void </span><span class="s1">mouseClicked</span><span class="s2">(</span><span class="s1">MouseEvent e</span><span class="s2">) {</span>
+                <span class="s0">super</span><span class="s2">.</span><span class="s1">mouseClicked</span><span class="s2">(</span><span class="s1">e</span><span class="s2">);</span>
+
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">SwingUtilities</span><span class="s2">.</span><span class="s1">isRightMouseButton</span><span class="s2">(</span><span class="s1">e</span><span class="s2">)){</span>
+                    <span class="s0">int </span><span class="s1">col </span><span class="s2">= </span><span class="s1">e</span><span class="s2">.</span><span class="s1">getX</span><span class="s2">() / </span><span class="s1">tileSize</span><span class="s2">;</span>
+                    <span class="s0">int </span><span class="s1">row </span><span class="s2">= </span><span class="s1">e</span><span class="s2">.</span><span class="s1">getY</span><span class="s2">() / </span><span class="s1">tileSize</span><span class="s2">;</span>
+
+                    <span class="s0">if </span><span class="s2">(</span><span class="s1">grid</span><span class="s2">.</span><span class="s1">isInBounds</span><span class="s2">(</span><span class="s1">row</span><span class="s2">, </span><span class="s1">col</span><span class="s2">)){</span>
+                        <span class="s1">Cell cell </span><span class="s2">= </span><span class="s1">grid</span><span class="s2">.</span><span class="s1">getCell</span><span class="s2">(</span><span class="s1">row</span><span class="s2">, </span><span class="s1">col</span><span class="s2">);</span>
+
+                        <span class="s0">if </span><span class="s2">(!</span><span class="s1">cell</span><span class="s2">.</span><span class="s1">getIsRevealed</span><span class="s2">()){</span>
+                            <span class="s1">cell</span><span class="s2">.</span><span class="s1">toggleFlag</span><span class="s2">();</span>
+                            <span class="s1">repaint</span><span class="s2">();</span>
+                        <span class="s2">}</span>
+                    <span class="s2">}</span>
+                <span class="s2">}</span>
+            <span class="s2">}</span>
+        <span class="s2">});</span>
+    <span class="s2">}</span>
+
+    <span class="s3">//Draws the grid with paintComponent</span>
+    <span class="s1">@Override</span>
+    <span class="s0">public void </span><span class="s1">paint</span><span class="s2">(</span><span class="s1">Graphics g</span><span class="s2">) {</span>
+        <span class="s0">super</span><span class="s2">.</span><span class="s1">paint</span><span class="s2">(</span><span class="s1">g</span><span class="s2">);</span>
+
+        <span class="s0">for </span><span class="s2">(</span><span class="s0">int </span><span class="s1">r </span><span class="s2">= </span><span class="s4">0</span><span class="s2">; </span><span class="s1">r </span><span class="s2">&lt; </span><span class="s1">grid</span><span class="s2">.</span><span class="s1">getRows</span><span class="s2">(); </span><span class="s1">r</span><span class="s2">++) {</span>
+            <span class="s0">for </span><span class="s2">(</span><span class="s0">int </span><span class="s1">c </span><span class="s2">= </span><span class="s4">0</span><span class="s2">; </span><span class="s1">c </span><span class="s2">&lt; </span><span class="s1">grid</span><span class="s2">.</span><span class="s1">getCols</span><span class="s2">(); </span><span class="s1">c</span><span class="s2">++) {</span>
+                <span class="s1">Cell cell </span><span class="s2">= </span><span class="s1">grid</span><span class="s2">.</span><span class="s1">getCell</span><span class="s2">(</span><span class="s1">r</span><span class="s2">, </span><span class="s1">c</span><span class="s2">);</span>
+
+                <span class="s0">int </span><span class="s1">x </span><span class="s2">= </span><span class="s1">c </span><span class="s2">* </span><span class="s1">tileSize</span><span class="s2">;</span>
+                <span class="s0">int </span><span class="s1">y </span><span class="s2">= </span><span class="s1">r </span><span class="s2">* </span><span class="s1">tileSize</span><span class="s2">;</span>
+
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">cell</span><span class="s2">.</span><span class="s1">getIsRevealed</span><span class="s2">()) {</span>
+                    <span class="s3">//Alternating pattern</span>
+                    <span class="s0">if </span><span class="s2">((</span><span class="s1">r </span><span class="s2">+ </span><span class="s1">c</span><span class="s2">) % </span><span class="s4">2 </span><span class="s2">==</span><span class="s4">0</span><span class="s2">){</span>
+                        <span class="s1">g</span><span class="s2">.</span><span class="s1">setColor</span><span class="s2">(</span><span class="s0">new </span><span class="s1">Color</span><span class="s2">(</span><span class="s4">169</span><span class="s2">, </span><span class="s4">178</span><span class="s2">, </span><span class="s4">162</span><span class="s2">));</span>
+                    <span class="s2">}</span>
+                    <span class="s0">else</span><span class="s2">{</span>
+                        <span class="s1">g</span><span class="s2">.</span><span class="s1">setColor</span><span class="s2">(</span><span class="s0">new </span><span class="s1">Color</span><span class="s2">(</span><span class="s4">214</span><span class="s2">, </span><span class="s4">218</span><span class="s2">, </span><span class="s4">211</span><span class="s2">));</span>
+                    <span class="s2">}</span>
+                <span class="s2">}</span>
+                <span class="s0">else </span><span class="s2">{</span>
+                    <span class="s0">if </span><span class="s2">((</span><span class="s1">c </span><span class="s2">+ </span><span class="s1">r</span><span class="s2">) % </span><span class="s4">2 </span><span class="s2">== </span><span class="s4">0</span><span class="s2">) {</span>
+                        <span class="s3">//Alternating pattern when not revealed</span>
+                        <span class="s1">g</span><span class="s2">.</span><span class="s1">setColor</span><span class="s2">(</span><span class="s0">new </span><span class="s1">Color</span><span class="s2">(</span><span class="s4">87</span><span class="s2">, </span><span class="s4">99</span><span class="s2">, </span><span class="s4">105</span><span class="s2">));</span>
+                    <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+                        <span class="s1">g</span><span class="s2">.</span><span class="s1">setColor</span><span class="s2">(</span><span class="s0">new </span><span class="s1">Color</span><span class="s2">(</span><span class="s4">120</span><span class="s2">, </span><span class="s4">138</span><span class="s2">, </span><span class="s4">135</span><span class="s2">));</span>
+                    <span class="s2">}</span>
+                <span class="s2">}</span>
+                <span class="s1">g</span><span class="s2">.</span><span class="s1">fillRect</span><span class="s2">(</span><span class="s1">x</span><span class="s2">,</span><span class="s1">y</span><span class="s2">,</span><span class="s1">tileSize</span><span class="s2">,</span><span class="s1">tileSize</span><span class="s2">);</span>
+
+                <span class="s1">g</span><span class="s2">.</span><span class="s1">setColor</span><span class="s2">(</span><span class="s0">new </span><span class="s1">Color</span><span class="s2">(</span><span class="s4">46</span><span class="s2">, </span><span class="s4">34</span><span class="s2">, </span><span class="s4">47</span><span class="s2">));</span>
+                <span class="s1">g</span><span class="s2">.</span><span class="s1">drawRect</span><span class="s2">(</span><span class="s1">x</span><span class="s2">, </span><span class="s1">y</span><span class="s2">, </span><span class="s1">tileSize</span><span class="s2">, </span><span class="s1">tileSize</span><span class="s2">);</span>
+
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">cell</span><span class="s2">.</span><span class="s1">getIsRevealed</span><span class="s2">() &amp;&amp; !</span><span class="s1">cell</span><span class="s2">.</span><span class="s1">getHasMine</span><span class="s2">()) {</span>
+                    <span class="s0">if </span><span class="s2">(</span><span class="s1">cell</span><span class="s2">.</span><span class="s1">getAdjacentMines</span><span class="s2">() &gt; </span><span class="s4">0</span><span class="s2">) {</span>
+                        <span class="s1">g</span><span class="s2">.</span><span class="s1">drawString</span><span class="s2">(</span><span class="s5">&quot;&quot; </span><span class="s2">+ </span><span class="s1">cell</span><span class="s2">.</span><span class="s1">getAdjacentMines</span><span class="s2">(), </span><span class="s1">x </span><span class="s2">+ </span><span class="s1">tileSize </span><span class="s2">/ </span><span class="s4">2 </span><span class="s2">- </span><span class="s4">4</span><span class="s2">, </span><span class="s1">y </span><span class="s2">+ </span><span class="s1">tileSize </span><span class="s2">/ </span><span class="s4">2 </span><span class="s2">+ </span><span class="s4">4</span><span class="s2">);</span>
+                    <span class="s2">}</span>
+                <span class="s2">}</span>
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">cell</span><span class="s2">.</span><span class="s1">getIsRevealed</span><span class="s2">() &amp;&amp; </span><span class="s1">cell</span><span class="s2">.</span><span class="s1">getHasMine</span><span class="s2">()) {</span>
+                    <span class="s1">g</span><span class="s2">.</span><span class="s1">setColor</span><span class="s2">(</span><span class="s1">Color</span><span class="s2">.</span><span class="s1">red</span><span class="s2">);</span>
+                    <span class="s1">g</span><span class="s2">.</span><span class="s1">fillRect</span><span class="s2">(</span><span class="s1">x </span><span class="s2">+ </span><span class="s4">5</span><span class="s2">, </span><span class="s1">y </span><span class="s2">+ </span><span class="s4">5</span><span class="s2">, </span><span class="s1">tileSize </span><span class="s2">- </span><span class="s4">10</span><span class="s2">, </span><span class="s1">tileSize </span><span class="s2">- </span><span class="s4">10</span><span class="s2">);</span>
+                <span class="s2">}</span>
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">r </span><span class="s2">== </span><span class="s1">game</span><span class="s2">.</span><span class="s1">getStartRow</span><span class="s2">() &amp;&amp; </span><span class="s1">c </span><span class="s2">== </span><span class="s1">game</span><span class="s2">.</span><span class="s1">getEndCol</span><span class="s2">()){</span>
+                    <span class="s1">g</span><span class="s2">.</span><span class="s1">drawImage</span><span class="s2">(</span><span class="s1">portalImage</span><span class="s2">, </span><span class="s1">x </span><span class="s2">+ </span><span class="s4">5</span><span class="s2">, </span><span class="s1">y </span><span class="s2">+ </span><span class="s4">5</span><span class="s2">, </span><span class="s1">tileSize </span><span class="s2">- </span><span class="s4">10</span><span class="s2">, </span><span class="s1">tileSize </span><span class="s2">- </span><span class="s4">10</span><span class="s2">, </span><span class="s0">this</span><span class="s2">);</span>
+
+                <span class="s2">}</span>
+                <span class="s3">//If it detects a file on a cell, draws a flag over the tile</span>
+                <span class="s0">if </span><span class="s2">(!</span><span class="s1">cell</span><span class="s2">.</span><span class="s1">getIsRevealed</span><span class="s2">() &amp;&amp; </span><span class="s1">cell</span><span class="s2">.</span><span class="s1">getIsFlag</span><span class="s2">()) {</span>
+                    <span class="s1">g</span><span class="s2">.</span><span class="s1">drawImage</span><span class="s2">(</span><span class="s1">flagImage</span><span class="s2">, </span><span class="s1">x </span><span class="s2">+ </span><span class="s4">5</span><span class="s2">, </span><span class="s1">y </span><span class="s2">+ </span><span class="s4">5</span><span class="s2">, </span><span class="s1">tileSize </span><span class="s2">- </span><span class="s4">10</span><span class="s2">, </span><span class="s1">tileSize </span><span class="s2">- </span><span class="s4">10</span><span class="s2">, </span><span class="s0">this</span><span class="s2">);</span>
+                <span class="s2">}</span>
+                <span class="s3">// If it detects the player on a cell, it will draw the player on the tile</span>
+                <span class="s0">if </span><span class="s2">(</span><span class="s1">r </span><span class="s2">== </span><span class="s1">player</span><span class="s2">.</span><span class="s1">getPlayerRow</span><span class="s2">() &amp;&amp; </span><span class="s1">c </span><span class="s2">== </span><span class="s1">player</span><span class="s2">.</span><span class="s1">getPlayerCol</span><span class="s2">()){</span>
+                    <span class="s1">g</span><span class="s2">.</span><span class="s1">drawImage</span><span class="s2">(</span><span class="s1">playerImage</span><span class="s2">, </span><span class="s1">x </span><span class="s2">+ </span><span class="s4">5</span><span class="s2">, </span><span class="s1">y </span><span class="s2">+ </span><span class="s4">5</span><span class="s2">, </span><span class="s1">tileSize </span><span class="s2">- </span><span class="s4">10</span><span class="s2">, </span><span class="s1">tileSize </span><span class="s2">- </span><span class="s4">10</span><span class="s2">, </span><span class="s0">this</span><span class="s2">);</span>
+                <span class="s2">}</span>
+            <span class="s2">}</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s3">//Player Movement</span>
+    <span class="s1">@Override</span>
+    <span class="s0">public void </span><span class="s1">keyPressed</span><span class="s2">(</span><span class="s1">KeyEvent e</span><span class="s2">) {</span>
+        <span class="s0">int </span><span class="s1">keyPressed </span><span class="s2">= </span><span class="s1">e</span><span class="s2">.</span><span class="s1">getKeyCode</span><span class="s2">();</span>
+        <span class="s0">int </span><span class="s1">newRow </span><span class="s2">= </span><span class="s1">player</span><span class="s2">.</span><span class="s1">getPlayerRow</span><span class="s2">();</span>
+        <span class="s0">int </span><span class="s1">newCol </span><span class="s2">= </span><span class="s1">player</span><span class="s2">.</span><span class="s1">getPlayerCol</span><span class="s2">();</span>
+
+        <span class="s0">switch </span><span class="s2">(</span><span class="s1">keyPressed</span><span class="s2">) {</span>
+            <span class="s0">case </span><span class="s1">KeyEvent</span><span class="s2">.</span><span class="s1">VK_W</span><span class="s2">:</span>
+                <span class="s1">newRow</span><span class="s2">--;</span>
+                <span class="s0">break</span><span class="s2">;</span>
+            <span class="s0">case </span><span class="s1">KeyEvent</span><span class="s2">.</span><span class="s1">VK_S</span><span class="s2">:</span>
+                <span class="s1">newRow</span><span class="s2">++;</span>
+                <span class="s0">break</span><span class="s2">;</span>
+            <span class="s0">case </span><span class="s1">KeyEvent</span><span class="s2">.</span><span class="s1">VK_A</span><span class="s2">:</span>
+                <span class="s1">newCol</span><span class="s2">--;</span>
+                <span class="s0">break</span><span class="s2">;</span>
+            <span class="s0">case </span><span class="s1">KeyEvent</span><span class="s2">.</span><span class="s1">VK_D</span><span class="s2">:</span>
+                <span class="s1">newCol</span><span class="s2">++;</span>
+                <span class="s0">break</span><span class="s2">;</span>
+        <span class="s2">}</span>
+        <span class="s0">if </span><span class="s2">(!</span><span class="s1">grid</span><span class="s2">.</span><span class="s1">isInBounds</span><span class="s2">(</span><span class="s1">newRow</span><span class="s2">, </span><span class="s1">newCol</span><span class="s2">)) </span><span class="s0">return</span><span class="s2">;</span>
+
+        <span class="s1">target </span><span class="s2">= </span><span class="s1">grid</span><span class="s2">.</span><span class="s1">getCell</span><span class="s2">(</span><span class="s1">newRow</span><span class="s2">, </span><span class="s1">newCol</span><span class="s2">);</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">target</span><span class="s2">.</span><span class="s1">getIsFlag</span><span class="s2">()) </span><span class="s0">return</span><span class="s2">;</span>
+
+        <span class="s1">player</span><span class="s2">.</span><span class="s1">setPosition</span><span class="s2">(</span><span class="s1">newRow</span><span class="s2">, </span><span class="s1">newCol</span><span class="s2">);</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">player</span><span class="s2">.</span><span class="s1">getPlayerRow</span><span class="s2">() == </span><span class="s1">game</span><span class="s2">.</span><span class="s1">getStartRow</span><span class="s2">() &amp;&amp; </span><span class="s1">player</span><span class="s2">.</span><span class="s1">getPlayerCol</span><span class="s2">() == </span><span class="s1">game</span><span class="s2">.</span><span class="s1">getEndCol</span><span class="s2">()) {</span>
+            <span class="s1">repaint</span><span class="s2">();</span>
+            <span class="s1">gameGui</span><span class="s2">.</span><span class="s1">stopGameTimer</span><span class="s2">();</span>
+            <span class="s1">winScreen</span><span class="s2">();</span>
+        <span class="s2">}</span>
+
+        <span class="s0">if </span><span class="s2">(!</span><span class="s1">gameGui</span><span class="s2">.</span><span class="s1">getTimeStarted</span><span class="s2">()) {</span>
+            <span class="s1">gameGui</span><span class="s2">.</span><span class="s1">startGameTimer</span><span class="s2">();</span>
+        <span class="s2">}</span>
+
+        <span class="s0">if </span><span class="s2">(!</span><span class="s1">target</span><span class="s2">.</span><span class="s1">getIsRevealed</span><span class="s2">()) {</span>
+            <span class="s0">if </span><span class="s2">(</span><span class="s1">target</span><span class="s2">.</span><span class="s1">getHasMine</span><span class="s2">()) {</span>
+                <span class="s1">grid</span><span class="s2">.</span><span class="s1">revealAll</span><span class="s2">();</span>
+                <span class="s1">gameGui</span><span class="s2">.</span><span class="s1">stopGameTimer</span><span class="s2">();</span>
+                <span class="s1">repaint</span><span class="s2">();</span>
+                <span class="s1">loseScreen</span><span class="s2">();</span>
+            <span class="s2">} </span><span class="s0">else if </span><span class="s2">(</span><span class="s1">target</span><span class="s2">.</span><span class="s1">getAdjacentMines</span><span class="s2">() == </span><span class="s4">0</span><span class="s2">) {</span>
+                <span class="s1">grid</span><span class="s2">.</span><span class="s1">recursiveReveal</span><span class="s2">(</span><span class="s1">player</span><span class="s2">.</span><span class="s1">getPlayerRow</span><span class="s2">(), </span><span class="s1">player</span><span class="s2">.</span><span class="s1">getPlayerCol</span><span class="s2">());</span>
+            <span class="s2">}</span>
+            <span class="s0">else</span><span class="s2">{</span>
+            <span class="s2">}</span>
+            <span class="s1">target</span><span class="s2">.</span><span class="s1">reveal</span><span class="s2">();</span>
+        <span class="s2">}</span>
+        <span class="s1">repaint</span><span class="s2">();</span>
+    <span class="s2">}</span>
+    <span class="s3">//Pop up to show you have won with restart/exit button</span>
+    <span class="s0">public void </span><span class="s1">winScreen</span><span class="s2">(){</span>
+        <span class="s0">int </span><span class="s1">time </span><span class="s2">= </span><span class="s1">gameGui</span><span class="s2">.</span><span class="s1">getSecondsElapsed</span><span class="s2">();</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">time </span><span class="s2">&lt; </span><span class="s1">game</span><span class="s2">.</span><span class="s1">getHighScore</span><span class="s2">()) {</span>
+            <span class="s1">game</span><span class="s2">.</span><span class="s1">setHighscore</span><span class="s2">(</span><span class="s1">time</span><span class="s2">);</span>
+            <span class="s1">gameGui</span><span class="s2">.</span><span class="s1">updateHighScoreLabel</span><span class="s2">();</span>
+            <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showMessageDialog</span><span class="s2">(</span><span class="s0">this</span><span class="s2">,</span>
+                    <span class="s5">&quot;New High Score! &quot; </span><span class="s2">+ </span><span class="s1">time </span><span class="s2">+ </span><span class="s5">&quot;s&quot;</span><span class="s2">,</span>
+                    <span class="s5">&quot;New Record&quot;</span><span class="s2">, </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">INFORMATION_MESSAGE</span><span class="s2">);</span>
+
+        <span class="s2">}</span>
+
+        <span class="s0">int </span><span class="s1">option </span><span class="s2">= </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showOptionDialog</span><span class="s2">(</span>
+                <span class="s0">this</span><span class="s2">,</span>
+                <span class="s5">&quot;You Win!!!  Time: &quot; </span><span class="s2">+ </span><span class="s1">gameGui</span><span class="s2">.</span><span class="s1">getSecondsElapsed</span><span class="s2">() + </span><span class="s5">&quot;s&quot; </span><span class="s2">+ </span><span class="s5">&quot;</span><span class="s0">\n</span><span class="s5">What would you like to do?&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Victory!&quot;</span><span class="s2">,</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">YES_NO_OPTION</span><span class="s2">,</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">INFORMATION_MESSAGE</span><span class="s2">,</span>
+                <span class="s1">trophyImage</span><span class="s2">,</span>
+                <span class="s0">new </span><span class="s1">Object</span><span class="s2">[]{</span><span class="s5">&quot;Restart&quot;</span><span class="s2">, </span><span class="s5">&quot;Exit&quot;</span><span class="s2">},</span>
+                <span class="s5">&quot;Restart&quot;</span>
+        <span class="s2">);</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">option </span><span class="s2">== </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">YES_OPTION</span><span class="s2">) {</span>
+            <span class="s1">game</span><span class="s2">.</span><span class="s1">createGame</span><span class="s2">();</span>
+            <span class="s0">this</span><span class="s2">.</span><span class="s1">grid </span><span class="s2">= </span><span class="s1">game</span><span class="s2">.</span><span class="s1">getGrid</span><span class="s2">();</span>
+            <span class="s0">this</span><span class="s2">.</span><span class="s1">player </span><span class="s2">= </span><span class="s1">game</span><span class="s2">.</span><span class="s1">getPlayer</span><span class="s2">();</span>
+            <span class="s1">gameGui</span><span class="s2">.</span><span class="s1">resetTimer</span><span class="s2">();</span>
+            <span class="s1">requestFocusInWindow</span><span class="s2">();</span>
+        <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+            <span class="s1">System</span><span class="s2">.</span><span class="s1">exit</span><span class="s2">(</span><span class="s4">0</span><span class="s2">); </span><span class="s3">// Exit game</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+    <span class="s3">//Pop up for losing with restart/exit button</span>
+    <span class="s0">public void </span><span class="s1">loseScreen</span><span class="s2">(){</span>
+        <span class="s0">int </span><span class="s1">option </span><span class="s2">= </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">showOptionDialog</span><span class="s2">(</span>
+                <span class="s0">this</span><span class="s2">,</span>
+                <span class="s5">&quot;Boom!!!</span><span class="s0">\n</span><span class="s5">You hit a mine :(&quot;</span><span class="s2">,</span>
+                <span class="s5">&quot;Game Over!&quot;</span><span class="s2">,</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">YES_NO_OPTION</span><span class="s2">,</span>
+                <span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">ERROR_MESSAGE</span><span class="s2">,</span>
+                <span class="s0">null</span><span class="s2">,</span>
+                <span class="s0">new </span><span class="s1">Object</span><span class="s2">[]{</span><span class="s5">&quot;Restart&quot;</span><span class="s2">, </span><span class="s5">&quot;Exit&quot;</span><span class="s2">},</span>
+                <span class="s5">&quot;Restart&quot;</span>
+        <span class="s2">);</span>
+        <span class="s0">if </span><span class="s2">(</span><span class="s1">option </span><span class="s2">== </span><span class="s1">JOptionPane</span><span class="s2">.</span><span class="s1">YES_OPTION</span><span class="s2">) {</span>
+            <span class="s1">game</span><span class="s2">.</span><span class="s1">createGame</span><span class="s2">();</span>
+            <span class="s0">this</span><span class="s2">.</span><span class="s1">grid </span><span class="s2">= </span><span class="s1">game</span><span class="s2">.</span><span class="s1">getGrid</span><span class="s2">();</span>
+            <span class="s0">this</span><span class="s2">.</span><span class="s1">player </span><span class="s2">= </span><span class="s1">game</span><span class="s2">.</span><span class="s1">getPlayer</span><span class="s2">();</span>
+            <span class="s1">repaint</span><span class="s2">();</span>
+            <span class="s1">gameGui</span><span class="s2">.</span><span class="s1">resetTimer</span><span class="s2">();</span>
+            <span class="s1">requestFocusInWindow</span><span class="s2">();</span>
+        <span class="s2">} </span><span class="s0">else </span><span class="s2">{</span>
+            <span class="s1">System</span><span class="s2">.</span><span class="s1">exit</span><span class="s2">(</span><span class="s4">0</span><span class="s2">); </span><span class="s3">// Exit game</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s1">@Override</span>
+    <span class="s0">public void </span><span class="s1">keyTyped</span><span class="s2">(</span><span class="s1">KeyEvent e</span><span class="s2">) {}</span>
+    <span class="s1">@Override</span>
+    <span class="s0">public void </span><span class="s1">keyReleased</span><span class="s2">(</span><span class="s1">KeyEvent e</span><span class="s2">) {}</span>
+<span class="s2">}</span>
+</pre>
+</body>
+</html>
